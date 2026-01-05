@@ -37,6 +37,7 @@
                 <li><a href="#terminal" class="nav-link" data-cursor="Navigate">Terminal</a></li>
                 <li><a href="#skills" class="nav-link" data-cursor="Navigate">Skills</a></li>
                 <li><a href="#projects" class="nav-link" data-cursor="Navigate">Projects</a></li>
+                <li><a href="#tictactoe-game" class="nav-link" data-cursor="Navigate">Game</a></li>
                 <li><a href="#experience" class="nav-link" data-cursor="Navigate">Experience</a></li>
                 <li><a href="#contact" class="nav-link" data-cursor="Navigate">Contact</a></li>
             </ul>
@@ -598,6 +599,48 @@ asif <span class="code-operator">=</span> <span class="code-class">Developer</sp
             </div>
         </div>
     </div>
+
+    <!-- Tic Tac Toe Game Section -->
+    <section id="tictactoe-game" class="tictactoe-section">
+        <div class="section-container">
+            <h2 class="section-title comment-title">// Interactive Game</h2>
+            <div class="game-wrapper">
+                <div class="game-container">
+                    <div class="game-header">
+                        <h3>Tic Tac Toe</h3>
+                        <div class="game-status">
+                            <span class="current-player" id="gameStatus">Player X Turn</span>
+                            <span class="score" id="gameScore">X: 0 | O: 0</span>
+                        </div>
+                    </div>
+                    <div class="game-board" id="gameBoard">
+                        <div class="game-cell" data-index="0"></div>
+                        <div class="game-cell" data-index="1"></div>
+                        <div class="game-cell" data-index="2"></div>
+                        <div class="game-cell" data-index="3"></div>
+                        <div class="game-cell" data-index="4"></div>
+                        <div class="game-cell" data-index="5"></div>
+                        <div class="game-cell" data-index="6"></div>
+                        <div class="game-cell" data-index="7"></div>
+                        <div class="game-cell" data-index="8"></div>
+                    </div>
+                    <div class="game-controls">
+                        <button id="resetBtn" class="btn btn-secondary">New Game</button>
+                        <button id="resetScoreBtn" class="btn btn-tertiary">Reset Score</button>
+                    </div>
+                </div>
+                <div class="game-info">
+                    <h4>How to Play</h4>
+                    <ul>
+                        <li>Players take turns clicking cells</li>
+                        <li>First to get 3 in a row wins</li>
+                        <li>Rows, columns, and diagonals count</li>
+                        <li>Your score is tracked across games</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- Experience & Education Section -->
     <section id="experience" class="experience">

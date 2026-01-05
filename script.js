@@ -1417,7 +1417,165 @@ class FooterManager {
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         new FooterManager();
+        new TicTacToeGame();
     });
 } else {
     new FooterManager();
+    new TicTacToeGame();
 }
+
+// ===== Tic Tac Toe Game =====
+class TicTacToeGame {
+    constructor() {
+        this.board = Array(9).fill(null);
+        this.currentPlayer = 'X';
+        this.gameActive = true;
+        this.scoreX = localStorage.getItem('tictactoe_X') ? parseInt(localStorage.getItem('tictactoe_X')) : 0;
+        this.scoreO = localStorage.getItem('tictactoe_O') ? parseInt(localStorage.getItem('tictactoe_O')) : 0;
+        
+        this.gameBoard = document.getElementById('gameBoard');
+        this.gameStatus = document.getElementById('gameStatus');
+        this.gameScore = document.getElementById('gameScore');
+        this.resetBtn = document.getElementById('resetBtn');
+        this.resetScoreBtn = document.getElementById('resetScoreBtn');
+        
+        if (this.gameBoard) {
+            this.init();
+        }
+    }
+
+    init() {
+        this.renderBoard();
+        this.updateScore();
+        this.attachEventListeners();
+    }
+
+    attachEventListeners() {
+        const cells = document.querySelectorAll('.game-cell');
+        cells.forEach(cell => {
+            cell.addEventListener('click', (e) => this.handleCellClick(e));
+        });
+
+        this.resetBtn.addEventListener('click', () => this.resetGame());
+        this.resetScoreBtn.addEventListener('click', () => this.resetScore());
+    }
+
+    handleCellClick(e) {
+        const cell = e.target;
+        const index = parseInt(cell.dataset.index);
+
+        if (this.board[index] !== null || !this.gameActive) {
+            return;
+        }
+
+        this.board[index] = this.currentPlayer;
+        this.renderBoard();
+
+        const winner = this.checkWinner();
+        if (winner) {
+            this.endGame(winner);
+        } else if (this.board.every(cell => cell !== null)) {
+            this.endGame('draw');
+        } else {
+            this.currentPlayer = this.currentPlayer === 'X' ? 'O' : 'X';
+            this.updateStatus();
+        }
+    }
+
+    checkWinner() {
+        const winningCombinations = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ];
+
+        for (let combo of winningCombinations) {
+            const [a, b, c] = combo;
+            if (this.board[a] && this.board[a] === this.board[b] && this.board[a] === this.board[c]) {
+                return { winner: this.board[a], combination: combo };
+            }
+        }
+        return null;
+    }
+
+    endGame(result) {
+        this.gameActive = false;
+
+        if (result === 'draw') {
+            this.gameStatus.textContent = "It's a Draw!";
+        } else {
+            const player = result.winner;
+            this.gameStatus.textContent = `Player ${player} Wins!`;
+            
+            // Update score
+            if (player === 'X') {
+                this.scoreX++;
+                localStorage.setItem('tictactoe_X', this.scoreX);
+            } else {
+                this.scoreO++;
+                localStorage.setItem('tictactoe_O', this.scoreO);
+            }
+            this.updateScore();
+
+            // Highlight winning cells
+            if (result.combination) {
+                result.combination.forEach(index => {
+                    const cell = document.querySelector(`[data-index="${index}"]`);
+                    cell.classList.add('winner');
+                });
+            }
+        }
+
+        // Show reset option in status
+        setTimeout(() => {
+            this.gameStatus.textContent += ' - Click "New Game" to play again';
+        }, 500);
+    }
+
+    resetGame() {
+        this.board = Array(9).fill(null);
+        this.currentPlayer = 'X';
+        this.gameActive = true;
+        this.renderBoard();
+        this.updateStatus();
+    }
+
+    resetScore() {
+        if (confirm('Are you sure you want to reset the score?')) {
+            this.scoreX = 0;
+            this.scoreO = 0;
+            localStorage.setItem('tictactoe_X', 0);
+            localStorage.setItem('tictactoe_O', 0);
+            this.updateScore();
+            this.resetGame();
+        }
+    }
+
+    renderBoard() {
+        const cells = document.querySelectorAll('.game-cell');
+        cells.forEach((cell, index) => {
+            const value = this.board[index];
+            cell.textContent = value ? value : '';
+            cell.classList.remove('x', 'o', 'winner');
+            if (value === 'X') {
+                cell.classList.add('x');
+            } else if (value === 'O') {
+                cell.classList.add('o');
+            }
+        });
+    }
+
+    updateStatus() {
+        this.gameStatus.textContent = `Player ${this.currentPlayer} Turn`;
+    }
+
+    updateScore() {
+        this.gameScore.textContent = `X: ${this.scoreX} | O: ${this.scoreO}`;
+    }
+}
+
